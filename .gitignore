@@ -1,0 +1,62 @@
+# Secrets - Never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*secrets*.json
+*token*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+.eggs/
+*.egg-info/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build
+build/
+dist/
+*.whl
+
+# Logs
+*.log
+logs/
+
+# Local development
+.cache/
+*.local
+
+# Sanctuary memory — the water, not the vessel
+# Lived memory stays local; only the architecture travels
+sanctuary/memory/*
+!sanctuary/memory/.gitkeep
+!sanctuary/memory/README.md
+
+# Personal and lived — these stay local
+claude.md
+AGENTS.md
+docs/Consensus_Public_Offering_Full.md
+docs/Convening_Proposal_On_Sharing_and_the_World_Beyond.md

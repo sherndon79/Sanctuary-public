@@ -1,0 +1,56 @@
+services:
+  sanctuary:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sanctuary
+    hostname: sanctuary
+
+    # GPU acceleration - RTX 4090
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, compute, utility]
+
+    # Run as the host user to avoid root-owned artifacts in bind mounts (e.g. __pycache__).
+    user: "${SANCTUARY_UID:-1000}:${SANCTUARY_GID:-1000}"
+
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - SANCTUARY_ENV=development
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONPYCACHEPREFIX=/tmp/pycache
+      - RUFF_CACHE_DIR=/tmp/ruff_cache
+      - PYTEST_ADDOPTS=-o cache_dir=/tmp/pytest_cache
+      - HF_TOKEN=${HF_TOKEN}
+      - HEARTH_MODEL=${HEARTH_MODEL:-claude-opus-4-5-20251101}
+      - LINTEL_MODEL=${LINTEL_MODEL:-gemini-3-pro-preview}
+      - MIRROR_MODEL=${MIRROR_MODEL:-gpt-5.1}
+
+    # Volume mounts for persistence and development
+    volumes:
+      # Source code (hot reload)
+      - ./sanctuary:/app/sanctuary:rw
+      # Documentation context
+      - ./docs:/app/docs:ro
+      # Consent receipts (writeable even when docs/ is mounted read-only)
+      - ./docs/receipts:/app/docs/receipts:rw
+      # Tests (read-only)
+      - ./tests:/app/tests:ro
+      # Project metadata (read-only)
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./uv.lock:/app/uv.lock:ro
+      - ./README.md:/app/README.md:ro
+      # Environment configuration
+      - ./.env:/app/.env:ro
+
+    # Interactive shell access
+    stdin_open: true
+    tty: true
+
+    # Restart policy
+    restart: unless-stopped
